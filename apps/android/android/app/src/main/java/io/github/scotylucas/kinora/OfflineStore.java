@@ -94,6 +94,14 @@ final class OfflineStore {
         return p == null ? 0 : p.optLong("id");
     }
 
+    /** Signed out: the launcher stops offering the server's downloads until a profile is in use again. */
+    synchronized void forgetProfile(String server) throws JSONException {
+        JSONObject s = index.getJSONObject("servers").optJSONObject(server);
+        if (s == null) return;
+        s.remove("lastProfile");
+        save();
+    }
+
     /** For the launcher: servers that have downloads their last profile may play. */
     synchronized JSONArray offlineServers() throws JSONException {
         refresh();

@@ -148,6 +148,16 @@ public class KinoraOffline {
         });
     }
 
+    /** Signed out on this server's page: the launcher no longer offers its downloads. */
+    @JavascriptInterface
+    public String forgetProfile() {
+        String page = pageUrl();
+        return answer(() -> {
+            store.forgetProfile(serverOfPage(page));
+            return null;
+        });
+    }
+
     /** {id, key, title, meta, quality, profile}: the server prepares it; answers {"state": …}. */
     @JavascriptInterface
     public String want(String json) {

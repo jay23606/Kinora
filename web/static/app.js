@@ -463,7 +463,7 @@ function shell(active, ...content) {
     langSwitch(),
     h('hr'),
     APP && APP.canSwitchServer && h('button', { role: 'menuitem', onclick: () => APP.switchServer(T.leavingApp) }, T.switchServer),
-    h('button', { role: 'menuitem', onclick: () => POST('/api/logout').then(() => { state.me = null; go('#/login'); }) }, T.logout));
+    h('button', { role: 'menuitem', onclick: () => { deviceSignOut(); POST('/api/logout').then(() => { state.me = null; go('#/login'); }); } }, T.logout));
   const avatarBtn = h('button.avatar', { style: { background: p.color }, 'aria-label': p.name, 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: e => {
     e.stopPropagation();
     const open = menuPop.classList.toggle('hidden') === false;
@@ -981,7 +981,7 @@ async function viewProfiles(editMode) {
     h('h1', null, editMode ? T.editProfiles : T.whoWatches), grid,
     h('div', { class: 'mt6' }, !kidsNow && h('a.btn.ghost', { href: editMode ? '#/profiles' : '#/profiles/edit' }, editMode ? T.done : T.editProfiles),
       // profiles belong to one account; another family member signs in with their own
-      !editMode && !me.profile_locked && h('button.btn.ghost', { onclick: () => POST('/api/logout').then(() => { state.me = null; go('#/login'); }) }, T.switchUser)))));
+      !editMode && !me.profile_locked && h('button.btn.ghost', { onclick: () => { deviceSignOut(); POST('/api/logout').then(() => { state.me = null; go('#/login'); }); } }, T.switchUser)))));
   grid.querySelector('button')?.focus();
 }
 
@@ -1719,6 +1719,12 @@ async function deviceHandOff() {
     if (j && j.status === 'done' && j.file_url) await deviceStart(x.id, j.file_url);
   }
   handOffTimer = setTimeout(deviceHandOff, 5000);
+}
+
+// signed out: the phone forgets this server's last profile, so its launcher stops offering the downloads
+function deviceSignOut() {
+  if (DEV) devCall(() => DEV.forgetProfile());
+  deviceSyncedFor = 0;
 }
 
 // on every start with a profile: tell the phone who is watching, send what was watched offline
